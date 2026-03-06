@@ -1,0 +1,134 @@
+-- Tabla Numero 2 
+-- Bastian Nefi Quipo Mamani 
+
+-- Usamos la base datos maestra 
+use master
+go
+
+-- Creamos la Base de Datos Super Giro
+if DB_ID('BDSuperGiro') is not null
+    drop database BDSuperGiro
+go
+create database BDSuperGiro
+go 
+use BDSuperGiro
+go 
+
+-- Creamos las tablas 
+if OBJECT_ID('TCliente') is not null
+    drop table TCliente 
+go
+create table TCliente
+(
+    IdCliente int primary key identity (1,1),
+	TipoDocumento varchar(20) not null,
+	NroDocumento varchar(20) not null,
+	Nombres varchar(100) not null,
+	Paterno varchar(100) not null,
+	Materno varchar(100) not null,
+	celular char(9) not null,
+	IdReferences int null,
+	constraint FK_Cliente_Referido 
+	foreign key (IdReferences) References TCLiente(IdCliente)
+)
+go
+
+if OBJECT_ID('TEmpleado') is not null
+    drop table TEmpleado
+go
+create table TEmpleado 
+(
+    IdEmpleado int primary key identity (1,1),
+	TipoDocumentoE varchar(20) not null,
+	NroDocumentoE varchar(20) not null,
+	NombresE varchar(100) not null,
+	PaternoE varchar(100) not null,
+	MaternoE varchar (100) not null,
+	CelularE char(9) not null
+)
+go
+
+if OBJECT_ID('TBanco') is not null
+    drop table TBanco
+go
+create table TBanco 
+(
+    IdBanco int primary key identity (1,1),
+	NombreB varchar(100) not null,
+	PaginaWeb varchar(100) not null
+)
+go
+
+if OBJECT_ID('TCuenta') is not null
+    drop table TCuenta
+go 
+create table TCuenta
+(
+    IdCuenta int primary key identity (1,1),
+	NroCuenta varchar(20) not null,
+	SaldoCuenta decimal(10,2) not null,
+	IdCliente int,
+	IdBanco int,
+	constraint FK_Cliente_Cuenta foreign key(IdCliente)
+	references TCliente(IdCliente),
+	constraint FK_Banco_Cuenta foreign key(IdBanco)
+	references TBanco(IdBanco)
+)
+go
+
+if OBJECT_ID('TOperacion') is not null 
+    drop table TOperacion 
+go 
+create table TOperacion 
+(
+    IdOperacion int primary key identity (1,1),
+	TipoOperacion varchar(20) not null,
+	FechaYHora datetime not null,
+	Monto decimal(10,2) not null,
+	Comision decimal(10,2) not null,
+	IdCliente int,
+	IdEmpleado int,
+	IdCuenta int,
+	constraint FK_Cliente_Operacion foreign key(IdCliente)
+	references TCliente(IdCliente),
+	constraint FK_Empleado_Operacion foreign key(IdEmpleado)
+	references TEmpleado(IdEmpleado),
+    constraint FK_Cuenta_Operacion foreign key(IdCuenta)
+	references TCuenta(IdCuenta)
+)
+go
+
+-- Insertamos datos a cada tabla 
+insert into TCliente values('DNI','23232321','Luis','Quispe','Fernandez','987654321',NULL)
+insert into TCliente values('Pasaporte','ICAO 9303','Bastian','Quipo','Mamani','987654322',1)
+insert into TCliente values('DNI','23232323','Gianfranco','Quispe','Pinto','987654323',2)
+insert into TCliente values('DNI','23232325','Frank','Puma','Ucharo','987654324',3)
+insert into TCliente values('Pasaporte','PER 9802','Kevin','Enriquez','Vazquez','987654325',4)
+select * from TCliente
+
+insert into TEmpleado values('DNI','45871236','Carlos','Rojas','Perez','987111111')
+insert into TEmpleado values('DNI','45871237','Andrea','Lopez','Gomez','987111112')
+insert into TEmpleado values('DNI','45871238','Mario','Torres','Diaz','987111113')
+insert into TEmpleado values('DNI','45871239','Lucia','Ramos','Vega','987111114')
+insert into TEmpleado values('DNI','45871240','Pedro','Salas','Mendoza','987111115')
+select * from TEmpleado
+
+insert into TBanco values('BCP','www.viabcp.com')
+insert into TBanco values('BBVA','www.bbva.pe')
+insert into TBanco values('Interbank','www.interbank.pe')
+insert into TBanco values('Scotiabank','www.scotiabank.com.pe')
+insert into TBanco values('Banco de la Nacion','www.bn.com.pe')
+select * from TBanco
+
+insert into TCuenta values('001-123456',1500.00,1,1)
+insert into TCuenta values('001-123457',2000.00,2,2)
+insert into TCuenta values('001-123458',3500.00,3,3)
+insert into TCuenta values('001-123459',500.00,4,4)
+insert into TCuenta values('001-123460',7500.00,5,5)
+select * from TCuenta
+
+insert into TOperacion values('Retiro','2026-03-02 11:00',200.00,3.00,2,2,2)
+insert into TOperacion values('Transferencia','2026-03-03 12:15',1000.00,10.00,3,3,3)
+insert into TOperacion values('Deposito','2026-03-04 09:20',700.00,4.00,4,4,4)
+insert into TOperacion values('Retiro','2026-03-05 15:40',300.00,3.50,5,5,5)
+select * from TOperacion
